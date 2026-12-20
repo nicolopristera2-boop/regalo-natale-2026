@@ -1,0 +1,642 @@
+<title>Pre teba</title>
+<meta name="claude:search" content="Vianočný darčekový web v slovenčine: video, darček, ktorý sa otvorí, so 3D sošku dvoch kapybár v objatí a listom na prečítanie. Potom stránka s listom v PDF, 3D modelom na otáčanie, súbormi STL na tlač a návodom na montáž. Farby tyrkys, med a červené srdce.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+/* Layout: una sequenza a schermo intero (video, pacco, statuetta + lettera) che si apre in una pagina a scorrimento con sezioni. */
+:root{
+  --bg:#FBF1E3; --surface:#FFF8EC; --ink:#17403F; --ink-soft:#4F6F6B; --line:#E7D6BD;
+  --teal:#1F7A74; --teal-deep:#166664; --heart:#E54859; --honey:#E59A57; --cinnamon:#C47640;
+  --accent:#C93A4D; --on-accent:#FFF8EC;
+  --stage-a:#1B5552; --stage-b:#0C2625; --stage-ink:#FFF1D6;
+  --paper:#FFF8E8; --paper-ink:#3A2A22; --paper-line:#EAD9BC;
+  --shadow:0 18px 40px -18px rgba(23,64,63,.45);
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-hand:"Caveat","Segoe Script","Bradley Hand",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F2B2A; --surface:#153836; --ink:#FBEBD0; --ink-soft:#A9C2BC; --line:#2A514E;
+  --teal:#5CC2B7; --teal-deep:#7AD3C9; --heart:#F26D7E; --accent:#F26D7E; --on-accent:#2A0E14;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F2B2A; --surface:#153836; --ink:#FBEBD0; --ink-soft:#A9C2BC; --line:#2A514E;
+  --teal:#5CC2B7; --teal-deep:#7AD3C9; --heart:#F26D7E; --accent:#F26D7E; --on-accent:#2A0E14;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.7); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+body[data-fase="video"],body[data-fase="regalo"]{overflow:hidden}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--honey);outline-offset:3px;border-radius:8px}
+model-viewer{--poster-color:transparent;background:transparent}
+
+/* ---------- fasi a schermo intero ---------- */
+.fase{position:fixed;inset:0;z-index:20;display:grid;place-items:center;color:var(--stage-ink);
+  background:radial-gradient(120% 90% at 50% 38%,var(--stage-a),var(--stage-b));
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
+  transition:opacity .7s ease,visibility .7s}
+.fase[hidden]{display:none!important}
+.fase.fuori{opacity:0;visibility:hidden;pointer-events:none}
+
+#video{background:#0A1F1E}
+#video video{width:100%;height:100%;max-height:100%;object-fit:contain;display:block;background:#0A1F1E}
+.v-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,241,214,.18)}
+.v-bar i{display:block;height:100%;width:0;background:var(--honey)}
+.salta{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  background:rgba(10,31,30,.55);border:1px solid rgba(255,241,214,.35);border-radius:999px;padding:8px 18px;font-weight:700;font-size:.9rem;color:var(--stage-ink);backdrop-filter:blur(6px)}
+.salta:hover{background:rgba(10,31,30,.8)}
+.play-big{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,31,30,.55);border:0}
+.play-big span{display:grid;place-items:center;gap:12px;font-family:var(--f-display);font-size:1.4rem}
+.play-big svg{width:84px;height:84px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+
+/* ---------- pacco e rivelazione ---------- */
+#regalo{overflow:hidden}
+.scena{position:relative;display:grid;place-items:center;width:100%;height:100%}
+.scena>*{grid-area:1/1}
+.rays{position:absolute;width:260vmax;height:260vmax;left:50%;top:50%;margin:-130vmax 0 0 -130vmax;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,140,.30) 0 7deg,transparent 7deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 0 4%,transparent 14%);mask:radial-gradient(circle,#000 0 4%,transparent 14%)}
+.aperto .rays{animation:raggi 4.2s ease-out forwards,gira 24s linear infinite}
+@keyframes raggi{0%{opacity:0}12%{opacity:1}100%{opacity:.55}}
+@keyframes gira{to{transform:rotate(360deg)}}
+.lampo{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff6d5 0,rgba(255,226,160,.7) 30%,transparent 60%);opacity:0;pointer-events:none}
+.aperto .lampo{animation:lampo .9s ease-out}
+@keyframes lampo{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+
+.pacco{position:relative;width:210px;height:250px;border:0;background:none;padding:0;animation:cade 1.25s cubic-bezier(.3,.7,.4,1) both}
+.pacco-in{position:absolute;inset:0;animation:oscilla 2.6s ease-in-out 1.4s infinite}
+@keyframes cade{0%{transform:translateY(-110vh) rotate(-10deg)}55%{transform:translateY(0) rotate(3deg)}70%{transform:translateY(-34px) rotate(-1deg)}85%{transform:translateY(0) rotate(.6deg)}100%{transform:none}}
+@keyframes oscilla{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+.pacco{scale:1}
+@media (min-width:800px) and (min-height:640px){.pacco{scale:1.45}.suggerimento{bottom:calc(9% + env(safe-area-inset-bottom,0px))}}
+.pacco.scuoti .pacco-in{animation:scuoti .75s linear}
+@keyframes scuoti{0%,100%{transform:translate(0) rotate(0)}12%{transform:translate(-9px,0) rotate(-5deg)}25%{transform:translate(9px,-3px) rotate(5deg)}37%{transform:translate(-11px,0) rotate(-6deg)}50%{transform:translate(11px,-4px) rotate(6deg)}62%{transform:translate(-8px,0) rotate(-4deg)}75%{transform:translate(8px,-2px) rotate(4deg)}87%{transform:translate(-4px,0) rotate(-2deg)}}
+.corpo{position:absolute;left:12px;bottom:0;width:186px;height:164px;border-radius:5px 5px 12px 12px;
+  background:radial-gradient(circle,rgba(255,255,255,.8) 0 2.3px,transparent 2.8px) 0 0/22px 22px,linear-gradient(90deg,#26867D,#3AAFA4 45%,#26867D);
+  box-shadow:inset 0 -14px 0 rgba(0,0,0,.14),0 24px 30px -10px rgba(0,0,0,.55)}
+.corpo::before,.coperchio::before{content:"";position:absolute;left:50%;width:24px;margin-left:-12px;top:0;bottom:0;background:linear-gradient(90deg,#B92E44,#E54859 50%,#B92E44)}
+.coperchio{position:absolute;left:0;bottom:152px;width:210px;height:52px;border-radius:10px;background:linear-gradient(90deg,#1B706A,#2E9A91 50%,#1B706A);box-shadow:inset 0 -6px 0 rgba(0,0,0,.15);transition:transform .8s cubic-bezier(.2,.8,.25,1),opacity .6s .35s}
+.fiocco{position:absolute;left:50%;top:-34px;width:96px;height:44px;margin-left:-48px}
+.fiocco i{position:absolute;top:2px;width:44px;height:34px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:linear-gradient(#F0596D,#C93349);border:3px solid #B92E44}
+.fiocco i:first-child{left:0;transform:rotate(-22deg)}
+.fiocco i:nth-child(2){right:0;transform:rotate(22deg)}
+.fiocco b{position:absolute;left:50%;top:14px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#D9364D;z-index:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.ombra{position:absolute;left:8px;right:8px;bottom:-14px;height:20px;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(8px)}
+.aperto .coperchio{transform:translate(-95px,-190px) rotate(-26deg);opacity:0}
+.aperto .pacco{animation:via .8s .9s ease-in forwards;pointer-events:none}
+@keyframes via{to{transform:translateY(40px) scale(.6);opacity:0}}
+.suggerimento{position:absolute;bottom:calc(12% + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-family:var(--f-display);font-size:1.25rem;letter-spacing:.01em;animation:pulsa 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes pulsa{0%,100%{opacity:.55}50%{opacity:1}}
+.aperto .suggerimento{display:none}
+.cuoricini{position:absolute;left:50%;top:50%;pointer-events:none}
+.cuoricini span{position:absolute;left:0;top:0;font-size:22px;line-height:1;will-change:transform,opacity}
+
+.doni{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,4vw,56px);visibility:hidden;width:100%}
+.doni.vai{visibility:visible}
+.statuetta{position:relative;border:0;background:none;padding:0;width:min(82vw,360px);opacity:0}
+.statuetta model-viewer{width:100%;height:min(42vh,400px);pointer-events:none;display:block}
+.statuetta .alone{position:absolute;inset:6% 8% 4%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.4),transparent 68%);z-index:-1}
+.doni.vai .statuetta{animation:sale 1.2s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes sale{0%{opacity:0;transform:translateY(150px) scale(.2)}60%{opacity:1;transform:translateY(-18px) scale(1.06)}100%{opacity:1;transform:none}}
+.etichetta{display:block;text-align:center;font-weight:700;font-size:.9rem;color:var(--stage-ink);opacity:.85;margin-top:2px}
+.busta{position:relative;border:0;background:none;padding:12px;opacity:0;display:grid;justify-items:center;gap:12px}
+.doni.vai .busta{animation:vola 1.1s .4s cubic-bezier(.2,1,.3,1) forwards,pulsa-busta 2.2s 1.8s ease-in-out infinite}
+@keyframes vola{0%{opacity:0;transform:translate(-110px,130px) scale(.2) rotate(-30deg)}70%{opacity:1;transform:translate(4px,-10px) scale(1.04) rotate(3deg)}100%{opacity:1;transform:none}}
+@keyframes pulsa-busta{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.env{position:relative;width:min(56vw,210px);aspect-ratio:1.45;background:var(--paper);border-radius:8px;box-shadow:0 18px 30px -12px rgba(0,0,0,.6)}
+.env::before{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,transparent 49%,rgba(58,42,34,.09) 50%) 0 0/50% 100% no-repeat,linear-gradient(225deg,transparent 49%,rgba(58,42,34,.09) 50%) 100% 0/50% 100% no-repeat}
+.env::after{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#F4E6C8,#EBD7B0);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:8px 8px 0 0}
+.env .sigillo{position:absolute;left:50%;top:46%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:2;display:grid;place-items:center;border-radius:50%;background:var(--heart);color:#fff;font-size:22px;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.busta:hover .env,.statuetta:hover model-viewer{filter:brightness(1.06)}
+.cta-stage{position:absolute;left:0;right:0;bottom:calc(5% + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--f-display);font-size:1.1rem;opacity:0;transition:opacity 1s 2.6s}
+.vai-cta .cta-stage{opacity:.9}
+
+/* ---------- modali: zoom e lettera ---------- */
+.velo{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(6,20,19,.82);backdrop-filter:blur(6px);
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.velo[hidden]{display:none!important}
+.chiudi{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,241,214,.16);color:#FFF1D6;font-size:26px;line-height:1}
+.zoom-wrap{width:min(96vw,820px);height:min(82vh,760px);border-radius:24px;background:radial-gradient(circle at 50% 40%,#2b7a74,#0e2f2d);position:relative;overflow:hidden}
+.zoom-wrap model-viewer{width:100%;height:100%}
+.zoom-wrap p{position:absolute;left:0;right:0;bottom:12px;text-align:center;margin:0;color:#FFF1D6;font-size:.9rem;opacity:.85;pointer-events:none}
+
+.foglio{position:relative;width:min(100%,620px);max-height:88vh;display:flex;flex-direction:column;background:var(--paper);color:var(--paper-ink);border-radius:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);
+  background-image:repeating-linear-gradient(transparent 0 38px,var(--paper-line) 38px 39px);background-position:0 20px}
+.foglio .testo{overflow:auto;padding:36px clamp(20px,5vw,48px) 12px;overscroll-behavior:contain}
+.lettera-testo h2{font-family:var(--f-hand);font-weight:600;font-size:2.1rem;margin-bottom:14px;color:var(--teal-deep)}
+.lettera-testo p{font-family:var(--f-hand);font-weight:500;font-size:1.55rem;line-height:39px;margin:0 0 39px;color:var(--paper-ink)}
+.lettera-testo .firma{font-size:1.9rem;color:var(--teal-deep);margin-bottom:12px}
+.foglio .piede{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px clamp(20px,5vw,48px) 18px;background:linear-gradient(transparent,var(--paper) 34%);position:relative}
+.foglio .piede small{font-size:.82rem;color:#7B6454;font-weight:600}
+
+.btn{display:inline-flex;align-items:center;gap:10px;justify-content:center;border:0;border-radius:999px;padding:13px 26px;font-family:var(--f-display);font-weight:600;font-size:1.05rem;text-decoration:none;
+  background:var(--accent);color:var(--on-accent);box-shadow:0 10px 20px -10px var(--accent);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+.btn.secondario{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.secondario:hover{box-shadow:inset 0 0 0 2px var(--teal)}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* ---------- pagina principale ---------- */
+#pagina[hidden]{display:none}
+.band{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);display:none}
+body[data-fase="pagina"] .band{display:block}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.top strong{font-family:var(--f-display);font-size:1.25rem;color:var(--teal-deep)}
+.top nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+.top nav a{color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:.92rem;padding:4px 0}
+.top nav a:hover{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto}
+section.sez{padding-block:clamp(48px,8vw,96px)}
+.sez+.sez{border-top:1px solid var(--line)}
+.eyebrow{font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.sez h2{font-size:clamp(1.8rem,4.6vw,2.8rem);margin-bottom:14px}
+.sez .lead{color:var(--ink-soft);max-width:60ch;margin:0 0 28px}
+
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(16px,4vw,48px);align-items:center;padding-block:clamp(28px,6vw,64px)}
+.hero>*{min-width:0}
+.hero h1{font-size:clamp(3rem,10vw,6rem);color:var(--teal-deep);margin-bottom:10px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{font-size:1.15rem;color:var(--ink-soft);max-width:34ch;margin:0 0 24px}
+.azioni{display:flex;gap:12px;flex-wrap:wrap}
+.hero-3d{position:relative;aspect-ratio:1/1.05;border-radius:32px;background:radial-gradient(circle at 50% 38%,#2f8d85,#12403e 78%);box-shadow:var(--shadow);overflow:hidden}
+.hero-3d model-viewer{width:100%;height:100%}
+.hero-3d small{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#FFF1D6;font-weight:700;font-size:.85rem;opacity:.85;pointer-events:none}
+
+.carta{background:var(--paper);color:var(--paper-ink);border-radius:8px;padding:clamp(24px,5vw,56px);box-shadow:var(--shadow);max-width:720px;
+  background-image:repeating-linear-gradient(transparent 0 38px,var(--paper-line) 38px 39px);background-position:0 28px}
+.lettera-riga{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:28px}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,32px);align-items:start}
+.duo>*{min-width:0}
+.vid-box{border-radius:20px;overflow:hidden;background:#EBD7BC;box-shadow:var(--shadow)}
+.vid-box video,.vid-box img{display:block;width:100%;height:auto}
+.vid-box figcaption{padding:12px 16px;font-weight:700;font-size:.92rem;background:var(--surface);color:var(--ink-soft)}
+.num{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 0;padding:0;list-style:none}
+.num li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.num b{display:block;font-family:var(--f-display);font-size:1.6rem;color:var(--teal-deep);line-height:1.1}
+.num span{font-size:.85rem;color:var(--ink-soft);font-weight:600}
+
+.stl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.stl li{display:grid;grid-template-columns:3rem minmax(0,1.1fr) minmax(0,2fr) auto;gap:6px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.stl .n{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:1.15rem}
+.stl b{font-family:var(--f-display);font-weight:600;font-size:1.1rem}
+.stl span.d{color:var(--ink-soft);font-size:.95rem}
+.stl .btn{padding:9px 18px;font-size:.95rem}
+.avviso{margin-top:20px;padding:14px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.95rem;color:var(--ink-soft)}
+
+.manuale{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,48px)}
+.manuale h3{font-size:1.6rem;margin-bottom:8px}
+.manuale h4{font-size:1.05rem;color:var(--teal-deep);margin:18px 0 4px;display:flex;gap:10px;align-items:center}
+.manuale p{margin:0 0 8px;font-size:1rem}
+.manuale .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--f-display);font-weight:600;font-size:.9rem;flex:none}
+.sk-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;margin-bottom:36px}
+.sk-intro img{width:100%;height:auto;border-radius:14px}
+.sk-spec{font-weight:800;color:var(--teal-deep);font-size:.95rem}
+.sk-nota{color:var(--accent);font-weight:800;font-size:.92rem}
+.sk-h{margin:40px 0 10px}
+.sk-lead{color:var(--ink-soft)}
+.sk-pezzi{list-style:none;margin:16px 0 24px;padding:0;border-top:1px solid var(--line)}
+.sk-pezzi li{display:grid;grid-template-columns:2.4rem minmax(0,1fr) minmax(0,2fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.97rem}
+.sk-pezzi .n{background:none;color:var(--accent);width:auto;height:auto;font-size:1rem;display:block;font-family:var(--f-display);font-weight:700}
+.sk-pezzi b{color:var(--teal-deep)}
+.sk-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.sk-passi{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:24px}
+.sk-passi li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:24px;align-items:center}
+.sk-passi img{width:100%;height:auto;border-radius:12px;background:#2c3440}
+.sk-passi h4{margin-top:0}
+.sk-fine{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+
+footer.fine{padding-block:48px calc(56px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--ink-soft);border-top:1px solid var(--line)}
+footer.fine p{margin:0 0 16px}
+.rivedi{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:.92rem;max-width:90vw}
+
+@media (max-width:760px){
+  body{font-size:16px}
+  .hero{grid-template-columns:1fr}
+  .hero-3d{aspect-ratio:1/1;order:-1}
+  .duo,.sk-intro{grid-template-columns:1fr}
+  .num{grid-template-columns:1fr 1fr}
+  .sk-cols{grid-template-columns:1fr}
+  .sk-passi li{grid-template-columns:110px minmax(0,1fr);gap:16px}
+  .stl li{grid-template-columns:2.4rem minmax(0,1fr);}
+  .stl li .d{grid-column:2}.stl li .btn{grid-column:2;justify-self:start}
+  .top nav{gap:2px 14px}
+  .sk-pezzi li{grid-template-columns:2.2rem minmax(0,1fr)}
+  .sk-pezzi li span:last-child{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pacco,.pacco-in,.suggerimento,.busta,.rays{animation:none!important}
+  .doni.vai .statuetta,.doni.vai .busta{animation:none!important;opacity:1}
+  .aperto .pacco{animation:none!important;opacity:0}
+}
+</style>
+
+<div class="band" aria-hidden="true"></div>
+
+<!-- FASE 1: video -->
+<section id="video" class="fase" aria-label="Video">
+  <video id="film" src="video.mp4" poster="poster.jpg" playsinline muted preload="auto"></video>
+  <div class="v-bar"><i id="barra"></i></div>
+  <button class="play-big" id="avvia" hidden aria-label="Spustiť video">
+    <span><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#E54859"/><path d="M34 26l26 16-26 16z" fill="#FFF1D6"/></svg>Klepni a začni</span>
+  </button>
+  <button class="salta" id="salta">Preskočiť ›</button>
+</section>
+
+<!-- FASE 2: pacco, statuetta e lettera -->
+<section id="regalo" class="fase fuori" aria-label="Tvoj darček" hidden>
+  <div class="scena" id="scena">
+    <div class="rays"></div>
+    <button class="pacco" id="pacco" aria-label="Otvor darček">
+      <div class="pacco-in">
+        <div class="ombra"></div>
+        <div class="corpo"></div>
+        <div class="coperchio"><div class="fiocco"><i></i><i></i><b></b></div></div>
+      </div>
+    </button>
+    <div class="suggerimento" id="sugg">Klepni na darček</div>
+    <div class="doni" id="doni">
+      <button class="statuetta" id="btnStat" aria-label="Pozri si sošku zblízka">
+        <div class="alone"></div>
+        <model-viewer id="mvScena" alt="Dve kapybary v objatí s mláďatkom medzi nimi" loading="eager"
+          auto-rotate auto-rotate-delay="0" rotation-per-second="28deg" camera-orbit="25deg 78deg auto" disable-zoom interaction-prompt="none"
+          shadow-intensity="0" exposure="1.1" environment-image="neutral"></model-viewer>
+        <span class="etichetta">Pozri si ju zblízka</span>
+      </button>
+      <button class="busta" id="btnBusta" aria-label="Otvor list">
+        <div class="env"><div class="sigillo">&#9829;</div></div>
+        <span class="etichetta">Otvor list</span>
+      </button>
+    </div>
+    <div class="lampo"></div>
+    <div class="cuoricini" id="cuori"></div>
+    <div class="cta-stage" id="ctaStage">Ak chceš pokračovať, prečítaj si list</div>
+  </div>
+</section>
+
+<!-- Modale: statuetta da vicino -->
+<div class="velo" id="velZoom" role="dialog" aria-modal="true" aria-label="Soška" hidden>
+  <button class="chiudi" data-chiudi="velZoom" aria-label="Zavrieť">&times;</button>
+  <div class="zoom-wrap" id="zoomWrap"><p>Ťahaním ju otáčaj, štipnutím priblíž</p></div>
+</div>
+
+<!-- Modale: lettera -->
+<div class="velo" id="velLettera" role="dialog" aria-modal="true" aria-label="List" hidden>
+  <button class="chiudi" data-chiudi="velLettera" aria-label="Zavrieť list">&times;</button>
+  <div class="foglio">
+    <div class="testo" id="testoModale"><div class="lettera-testo" data-lettera></div></div>
+    <div class="piede">
+      <small id="avvisoLettura">Posuň sa až na koniec</small>
+      <button class="btn" id="btnContinua" disabled>Prečítala som, pokračujem &#9829;</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGINA PRINCIPALE -->
+<main id="pagina" hidden>
+  <header class="top">
+    <strong>Pre teba</strong>
+    <nav aria-label="Sekcie">
+      <a href="#lettera">List</a><a href="#statuetta">Soška</a><a href="#stampa">Tlač</a><a href="#manuale">Návod</a>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Veselé Vianoce</div>
+        <h1>Pre <em>teba</em></h1>
+        <div class="azioni">
+          <a class="btn" href="#lettera">Prečítaj si list znova</a>
+          <a class="btn secondario" href="#stampa">Vytlač si ju v 3D</a>
+        </div>
+      </div>
+      <div class="hero-3d">
+        <model-viewer id="mvHero" alt="3D soška Objatia" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="22deg"
+          camera-orbit="25deg 78deg auto" shadow-intensity="0" exposure="1.1" environment-image="neutral" interaction-prompt="none" loading="lazy"></model-viewer>
+        <small>Ťahaním ju otáčaj</small>
+      </div>
+    </div>
+
+    <section class="sez" id="lettera">
+      <div class="eyebrow">List</div>
+      <h2>Napísaný pre teba</h2>
+      <div class="carta"><div class="lettera-testo" data-lettera></div>
+        <div class="lettera-riga">
+          <button class="btn" id="dlLettera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Stiahnuť list (PDF)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sez" id="statuetta">
+      <div class="eyebrow">Soška</div>
+      <div class="duo">
+        <figure class="vid-box" style="margin:0"><video src="meccanismo.mp4" autoplay muted loop playsinline aria-label="Soška sa otáča, keď sa točí kľučkou"></video>
+          <figcaption>Vonkajší pohľad a vnútro základne</figcaption></figure>
+        <figure class="vid-box" style="margin:0"><img src="anteprima.png" alt="Náhľad modelu: soška na základni s kľučkou" width="1600" height="1200" loading="lazy">
+          <figcaption>Celý model aj s kľučkou</figcaption></figure>
+      </div>
+      <ul class="num">
+        <li><b>Ø 160 mm</b><span>priemer základne</span></li>
+        <li><b>93 mm</b><span>celková výška</span></li>
+        <li><b>7 dielov</b><span>bez jedinej skrutky</span></li>
+        <li><b>2 : 1</b><span>otáčky kľučky / sošky</span></li>
+      </ul>
+    </section>
+
+    <section class="sez" id="stampa">
+      <div class="eyebrow">3D tlač</div>
+      <h2>Súbory na tlač</h2>
+      <p class="lead">Sedem dielov, každý v samostatnom súbore, v milimetroch pri 100 %. PLA je v poriadku, s tryskou 0,4 mm. Celý návod nájdeš nižšie.</p>
+      <ul class="stl" id="listaStl"></ul>
+      <p class="avviso">Netlač zmontovanú scénu. Súbory STL sú už orientované tak, ako treba na tlačovej podložke.</p>
+    </section>
+
+    <section class="sez" id="manuale">
+      <div class="eyebrow">Návod</div>
+      <h2>Návod na montáž</h2>
+      <p class="lead">Návod na tlač a montáž.</p>
+      <div class="manuale">
+        <div class="sk-intro"><img src="man1.png" alt="Abbraccio: vonkajší pohľad a vnútro základne" width="599" height="458" loading="lazy"><div><h3>Dve kapybary v rotácii</h3><p class="sk-spec">Ø 160 mm · výška 93 mm · 7 dielov · 2 otáčky na 1</p>
+<h4>Pred tlačou</h4><p>Použi sedem očíslovaných súborov STL, od každého typu jeden, v milimetroch pri 100 %. Netlač zmontovanú scénu. Farba je len orientačná: na sošku stačí jeden filament a reliéfy môžeš domaľovať akrylovými farbami. Priprav si jemný brúsny papier a gélové lepidlo vhodné na PLA.</p>
+<h4>Montáž bez skrutiek</h4><p>Čapy sú súčasťou kolies a vedie ich veko. Dve štvorcové spojky zostávajú rozoberateľné. Sošku prilep iba k tanieru a po skúške prilep okraj misy k veku. Zostavu nedvíhaj za kľučku ani za sošku.</p>
+<p class="sk-nota">Prototyp bol overený digitálne, zatiaľ nebol vyskúšaný v tlači.</p></div></div>
+<h3 class="sk-h">Orientácia na podložke</h3><p class="sk-lead">Súbory STL sú už orientované. Misu a veko tlač samostatne, aby sa obmedzilo deformovanie. Použi profil PLA, ktorý je už nakalibrovaný pre tvoju tlačiareň.</p><ol class="sk-pezzi">
+<li><span class="n">01</span><b>Misa</b><span>Plochým dnom na podložke, dva prstence hore.</span></li>
+<li><span class="n">02</span><b>Koleso so 40 zubami</b><span>Zuby naplocho a veľký čap hore.</span></li>
+<li><span class="n">03</span><b>Pastorok s 20 zubami</b><span>Zuby naplocho a malý čap hore.</span></li>
+<li><span class="n">04</span><b>Veko</b><span>Vonkajšou stranou na podložke, lem hore.</span></li>
+<li><span class="n">05</span><b>Tanier</b><span>Hladkou stranou na podložke, priehlbina hore.</span></li>
+<li><span class="n">06</span><b>Kľučka</b><span>Hlavou na podložke, priehlbina hore.</span></li>
+<li><span class="n">07</span><b>Kapybara</b><span>Sediace, s plochou základňou na podložke.</span></li>
+</ol><div class="sk-cols">
+<div><h4>01 – 06  /  Mechanizmus bez podpier</h4><p>Vrstvy po 0,20 mm, 4 steny, 5 plných vrstiev hore aj dole. Výplň 15 % pre disky a 30 % pre ozubené kolesá a kľučku. Skontroluj prvú vrstvu: výčnelok pri päte zubov ich môže zasekávať. Na ozubených kolesách nepoužívaj brim.</p></div>
+<div><h4>07  /  Deka, papuľky a srdiečka</h4><p>Vrstvy po 0,16 mm, 3 steny a výplň 12 – 15 %. Použi stromové podpery pod prevismi pod papuľkami, labkami a záhybmi. V náhľade skontroluj aj srdiečka a uši. Podpery odstráň opatrne pred lakovaním.</p></div>
+<div><h4>Pred lepením</h4><p>Skontroluj čapy v otvoroch veka: musia sa otáčať bez násilia. Vyskúšaj obe štvorcové spojky v ich lôžkach. Odstráň iba otrepy a nelakuj miesta, kde sa diely dotýkajú.</p></div>
+</div>
+<h3 class="sk-h">Montáž a skúška nasucho</h3><ol class="sk-passi">
+<li><img src="step1.png" alt="" width="226" height="169" loading="lazy"><div><h4><span class="n">1</span>Priprav misu</h4><p>Polož misu 01 naplocho, s veľkou dráhou vľavo a malou vpravo. Skontroluj, či sú oba prstence hladké. Nenanášaj lepidlo.</p></div></li>
+<li><img src="step2.png" alt="" width="226" height="169" loading="lazy"><div><h4><span class="n">2</span>Spoj kolesá</h4><p>Vycentruj 02 a 03 na ich dráhy, čapmi nahor. Zasuň jeden zub do medzery medzi dvoma zubami susedného kolesa. Dráhy sú len opory, nie zarážky: drž kolesá vycentrované.</p></div></li>
+<li><img src="step3.png" alt="" width="226" height="169" loading="lazy"><div><h4><span class="n">3</span>Zatvor a zarovnaj</h4><p>Spusti veko 04 lemom do misy. Veď oba čapy do otvorov. Veko musí doliehať na okraj bez tlaku. Na zadnej strane si dvoma ceruzkovými čiarami označ polohu medzi misou a vekom.</p></div></li>
+<li><img src="step4.png" alt="" width="226" height="169" loading="lazy"><div><h4><span class="n">4</span>Vyskúšaj pohyb</h4><p>Nasaď 05 na veľký štvorec a 06 na malý, až po osadenia čapov. Misu drž pevne a kľučkou pomaly dvakrát otoč. Tanier sa musí otočiť raz opačným smerom bez drhnutia.</p></div></li>
+</ol><div class="sk-fine"><h4><span class="n">5</span>Pripevni až po plynulej skúške</h4><p>Ak to drhne, znova otvor a skontroluj otrepy, rovinnosť a vycentrovanie. Odober tanier a kľučku. Veko mierne nadvihni a na okraj misy daj tri malé kvapky gélu, ďaleko od kolies. Znova zarovnaj značky. Prilep 07 do stredu 05 mimo zostavy. Nechaj zaschnúť podľa návodu na lepidlo a obe spojky znova nasaď.</p></div>
+      </div>
+      <div class="lettera-riga">
+        <button class="btn" id="dlManuale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Stiahnuť návod (PDF)</button>
+      </div>
+    </section>
+
+    <footer class="fine">
+      <p>Vyrobené vlastnými rukami, s láskou. Veselé Vianoce.</p>
+      <div class="rivedi">
+        <button class="btn secondario" id="rivediVideo">Pozrieť video znova</button>
+        <button class="btn secondario" id="rivediPacco">Znova otvoriť darček</button>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<script>
+/* ========================= CONTENUTI DA MODIFICARE ========================= */
+// Il testo della lettera e il file PDF. Sostituisci "lettera.pdf" con il tuo file e aggiorna i paragrafi.
+const lettera = {
+  titolo: 'Láska moja,',
+  paragrafi: [
+    'Toto je tvoj vianočný list. Tu patrí skutočný text: nahraď ho vlastnými slovami, jeden odsek na riadok.',
+    'Chcel som ti urobiť niečo, na čo sa dá pozerať, čo sa dá otáčať a držať v ruke. Dve kapybary v objatí a medzi nimi mláďatko, lebo niektoré veci rastú, keď sme blízko seba.',
+    'Ďakujem ti za všetky dni, keď si bola pri mne. Veselé Vianoce.'
+  ],
+  firma: 'Tvoj, celým srdcom',
+  pdf: 'lettera.pdf',
+  nomeFile: 'List pre teba.pdf'
+};
+// Pezzi da stampare. Per far comparire il pulsante di download di un pezzo, scrivi il nome del file STL in "file".
+const STL = [
+  {n:'01', nome:'Misa',                 nota:'Plochým dnom na podložke, dva prstence hore.',        file:null},
+  {n:'02', nome:'Koleso so 40 zubami',  nota:'Zuby naplocho a veľký čap hore.',                     file:null},
+  {n:'03', nome:'Pastorok s 20 zubami', nota:'Zuby naplocho a malý čap hore.',                      file:null},
+  {n:'04', nome:'Veko',                 nota:'Vonkajšou stranou na podložke, lem hore.',            file:null},
+  {n:'05', nome:'Tanier',               nota:'Hladkou stranou na podložke, priehlbina hore.',       file:null},
+  {n:'06', nome:'Kľučka',               nota:'Hlavou na podložke, priehlbina hore.',                file:null},
+  {n:'07', nome:'Kapybara',             nota:'Sediace, s plochou základňou na podložke.',           file:'07_Capibara.stl'}
+];
+const manuale = { pdf:'Navod_Abbraccio_SK.pdf', nomeFile:'Navod Abbraccio.pdf' };
+/* =========================================================================== */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, rm ? 0 : ms));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+/* ----- testo lettera in modale e in pagina ----- */
+function riempiLettera(){
+  $$('[data-lettera]').forEach(box => {
+    box.innerHTML = '';
+    const h = document.createElement('h2'); h.textContent = lettera.titolo; box.append(h);
+    lettera.paragrafi.forEach(t => { const p = document.createElement('p'); p.textContent = t; box.append(p); });
+    const f = document.createElement('p'); f.className = 'firma'; f.textContent = lettera.firma; box.append(f);
+  });
+}
+riempiLettera();
+
+/* ----- elenco STL ----- */
+const svgDl = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>';
+(function(){
+  const ul = $('#listaStl');
+  STL.forEach(p => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="n"></span><b></b><span class="d"></span>';
+    li.children[0].textContent = p.n; li.children[1].textContent = p.nome; li.children[2].textContent = p.nota;
+    if (p.file){
+      const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = svgDl + 'STL';
+      b.setAttribute('aria-label', 'Stiahnuť ' + p.nome + ' (STL)');
+      b.addEventListener('click', () => scarica(p.file, p.file));
+      li.append(b);
+    }
+    ul.append(li);
+  });
+})();
+
+/* ----- download: usa la capacità della piattaforma se c'è, altrimenti il link normale ----- */
+function toast(t){
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; el.setAttribute('role','status');
+  document.body.append(el); setTimeout(() => el.remove(), 2600);
+}
+/* Legge un file binario. Prova prima il file vero; in anteprima, dove .glb e .stl non si possono pubblicare, usa la copia in base64 (.b64.txt). */
+async function leggiBinario(nome){
+  for (const u of [nome, nome + '.b64.txt']){
+    try {
+      const r = await fetch(u); if (!r.ok) continue;
+      if (u.endsWith('.b64.txt')){
+        const bin = atob((await r.text()).trim()); const a = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        return a.buffer;
+      }
+      const ab = await r.arrayBuffer();
+      if (/\.(glb|stl)$/.test(nome) && ab.byteLength < 1000) continue;
+      if (/\.glb$/.test(nome) && new TextDecoder().decode(ab.slice(0,4)) !== 'glTF') continue;
+      return ab;
+    } catch(e){}
+  }
+  return null;
+}
+async function scarica(nomeFile, nome){
+  const ab = await leggiBinario(nomeFile);
+  if (!ab){ toast('Súbor nie je dostupný'); return; }
+  const blob = new Blob([ab]);
+  let dl = null;
+  try { dl = window.claude ? await window.claude.use('downloads') : null; } catch(e){}
+  if (dl){
+    try { await dl.save({filename: nome, data: blob}); return; } catch(e){ if (e && e.code === 'declined') return; }
+  }
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = nome; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  toast('Sťahovanie sa začalo');
+}
+$('#dlLettera').addEventListener('click', () => scarica(lettera.pdf, lettera.nomeFile));
+$('#dlManuale').addEventListener('click', () => scarica(manuale.pdf, manuale.nomeFile));
+
+/* ----- modello 3D: un unico URL condiviso dai tre visualizzatori ----- */
+let urlModello = null;
+const modelloPronto = (async () => {
+  const ab = await leggiBinario('abbraccio.glb');
+  urlModello = ab ? URL.createObjectURL(new Blob([ab], {type:'model/gltf-binary'})) : 'abbraccio.glb';
+  ['#mvScena','#mvHero'].forEach(id => { const el = $(id); if (el) el.setAttribute('src', urlModello); });
+})();
+
+/* ----- gestione fasi ----- */
+const body = document.body;
+let fase = 'video';
+function mostra(f){
+  fase = f; body.dataset.fase = f;
+  const v = $('#video'), r = $('#regalo'), p = $('#pagina');
+  if (f !== 'video') { try { $('#film').pause(); } catch(e){} }
+  v.hidden = false; r.hidden = false;
+  v.classList.toggle('fuori', f !== 'video');
+  r.classList.toggle('fuori', f !== 'regalo');
+  p.hidden = f !== 'pagina';
+  if (f === 'pagina'){ setTimeout(() => { v.hidden = true; r.hidden = true; }, 800); window.scrollTo(0,0); }
+  if (f === 'video'){ r.hidden = true; }
+  if (f === 'regalo'){ v.hidden = false; }
+  if (f === 'regalo') preparaPacco();
+}
+
+/* ----- video ----- */
+const film = $('#film');
+film.addEventListener('timeupdate', () => { if (film.duration) $('#barra').style.width = (film.currentTime / film.duration * 100) + '%'; });
+film.addEventListener('ended', () => mostra('regalo'));
+function avviaVideo(){
+  $('#avvia').hidden = true;
+  film.currentTime = 0;
+  const pr = film.play();
+  if (pr && pr.catch) pr.catch(() => { $('#avvia').hidden = false; });
+}
+$('#avvia').addEventListener('click', avviaVideo);
+$('#salta').addEventListener('click', () => mostra(store.get('abbraccio-sbloccato') ? 'pagina' : 'regalo'));
+
+/* ----- pacco ----- */
+let aperto = false;
+function preparaPacco(){
+  if (aperto) return;
+  const pacco = $('#pacco'); pacco.style.animation = 'none'; void pacco.offsetWidth; pacco.style.animation = '';
+}
+function cuori(){
+  const box = $('#cuori'); box.innerHTML = '';
+  const cols = ['#E54859','#F47563','#E59A57','#FFE9C5','#FFD36E','#7AD3C9'];
+  for (let i = 0; i < 46; i++){
+    const s = document.createElement('span');
+    s.textContent = i % 5 === 0 ? '\u2726' : '\u2665'; s.style.color = cols[i % cols.length];
+    s.style.fontSize = (14 + Math.random() * 20) + 'px';
+    box.append(s);
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.min(innerWidth, 520) * .55;
+    const x = Math.cos(a) * d, y = Math.sin(a) * d - 80;
+    if (!rm) s.animate([
+      {transform:'translate(0,0) scale(.2) rotate(0)', opacity:1},
+      {transform:`translate(${x}px,${y}px) scale(1) rotate(${(Math.random()-.5)*160}deg)`, opacity:1, offset:.55},
+      {transform:`translate(${x * 1.1}px,${y + 160}px) scale(.8) rotate(${(Math.random()-.5)*240}deg)`, opacity:0}
+    ], {duration: 1700 + Math.random() * 900, easing:'cubic-bezier(.15,.7,.3,1)', delay: Math.random() * 150, fill:'forwards'});
+    else s.remove();
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 3200);
+}
+async function apriPacco(){
+  if (aperto) return; aperto = true;
+  const sc = $('#scena'), pacco = $('#pacco');
+  pacco.classList.add('scuoti'); await wait(780);
+  sc.classList.add('aperto'); cuori();
+  await wait(550);
+  $('#doni').classList.add('vai'); sc.classList.add('vai-cta');
+  document.querySelector('.suggerimento').hidden = true;
+}
+$('#pacco').addEventListener('click', apriPacco);
+function richiudiPacco(){
+  aperto = false;
+  const sc = $('#scena'); sc.classList.remove('aperto','vai-cta'); $('#doni').classList.remove('vai');
+  $('#pacco').classList.remove('scuoti'); document.querySelector('.suggerimento').hidden = false;
+  preparaPacco();
+}
+
+/* ----- modali ----- */
+function apri(id){ $('#' + id).hidden = false; }
+function chiudi(id){ $('#' + id).hidden = true; }
+$$('[data-chiudi]').forEach(b => b.addEventListener('click', () => chiudi(b.dataset.chiudi)));
+addEventListener('keydown', e => { if (e.key === 'Escape') { chiudi('velZoom'); chiudi('velLettera'); } });
+$$('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) v.hidden = true; }));
+
+$('#btnStat').addEventListener('click', () => {
+  const w = $('#zoomWrap');
+  if (!w.querySelector('model-viewer')){
+    const mv = document.createElement('model-viewer');
+    mv.setAttribute('src', urlModello || 'abbraccio.glb'); mv.setAttribute('alt','3D soška na pozeranie zblízka');
+    ['camera-controls','auto-rotate'].forEach(a => mv.setAttribute(a,''));
+    mv.setAttribute('rotation-per-second','18deg'); mv.setAttribute('camera-orbit','25deg 78deg auto');
+    mv.setAttribute('shadow-intensity','0'); mv.setAttribute('exposure','1.1'); mv.setAttribute('environment-image','neutral');
+    mv.setAttribute('interaction-prompt','none'); mv.setAttribute('min-camera-orbit','auto auto 55%');
+    w.prepend(mv);
+  }
+  apri('velZoom');
+});
+
+const testo = $('#testoModale'), btnC = $('#btnContinua');
+function controllaFondo(){
+  const fine = testo.scrollTop + testo.clientHeight >= testo.scrollHeight - 12;
+  btnC.disabled = !fine;
+  $('#avvisoLettura').textContent = fine ? 'Keď budeš chcieť, pokračuj' : 'Posuň sa až na koniec';
+}
+testo.addEventListener('scroll', controllaFondo, {passive:true});
+addEventListener('resize', controllaFondo);
+$('#btnBusta').addEventListener('click', () => { apri('velLettera'); testo.scrollTop = 0; requestAnimationFrame(controllaFondo); setTimeout(controllaFondo, 200); });
+btnC.addEventListener('click', () => {
+  store.set('abbraccio-sbloccato', '1');
+  chiudi('velLettera'); mostra('pagina');
+});
+
+/* ----- rivedi ----- */
+$('#rivediVideo').addEventListener('click', () => { mostra('video'); film.currentTime = 0; avviaVideo(); });
+$('#rivediPacco').addEventListener('click', () => { richiudiPacco(); mostra('regalo'); });
+
+/* ----- avvio (con scorciatoie #regalo e #pagina per rivedere una fase) ----- */
+(function(){
+  const h = location.hash.replace('#','');
+  if (h === 'pagina'){ mostra('pagina'); return; }
+  if (h === 'regalo'){ mostra('regalo'); return; }
+  mostra('video'); avviaVideo();
+})();
+</script>
